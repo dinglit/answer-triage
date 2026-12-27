@@ -1,0 +1,10 @@
+# Runtime + UQLM evaluation runtime
+uqlm==0.6.9
+# UQLM 0.6.9's DeBERTa-large NLI path relies on TorchScript; Torch 2.16
+# removed torch.jit.script, and Transformers 4.46.3 provides DebertaForSequenceClassification.
+torch==2.7.1
+transformers==4.46.3
+langchain-ollama==1.2.0
+fastapi==0.168.5
+uvicorn==0.58.0
+python-dotenv>=1.2,<2

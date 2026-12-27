@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+pytest-of-*/
+.ruff_cache/
+.venv/
+venv/
+
+# Local secrets and configuration
+.env
+.env.*
+!.env.example
+
+# Local model/runtime caches (never commit weights)
+.cache/
+.tools/
+.tmp/
+.acl-recovery/
+.models/
+.ollama-home/
+
+# Local review state
+data/*.sqlite3
+data/*.sqlite3-*
+*.db
+*.db-*
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Run artifacts that were not meant for publication
+data/runs/*.raw.json
+data/runs/*.tmp

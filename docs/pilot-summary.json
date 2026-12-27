@@ -1,0 +1,138 @@
+{
+  "run": {
+    "id": "pilot-qwen2.5-1.5b-20261227T102628Z",
+    "name": "Pilot · Qwen2.5 1.5B on Qinghe mini-QA",
+    "created_at": "2026-12-27T10:26:28Z",
+    "model": {
+      "provider": "ollama",
+      "name": "qwen2.5:1.5b",
+      "temperature": 1.0
+    },
+    "generation": {
+      "num_predict": 128,
+      "num_ctx": 2048
+    },
+    "dataset": {
+      "name": "青禾学院学生事务手册 MiniQA（合成）",
+      "version": "1.0",
+      "path": "data/datasets/qinghe_handbook_miniqa.jsonl",
+      "questions": 30,
+      "dev": 15,
+      "test": 15,
+      "synthetic": true,
+      "license": "MIT",
+      "sha256": "e01bbc5d44661e88a962be390c068e9b5c1085d07ffef4d3273386f67d22e13b",
+      "note": "虚构机构与规则，仅用于展示不确定性分诊流程，不代表真实学校制度。"
+    },
+    "uqlm": {
+      "version": "0.6.9",
+      "scorers": [
+        "semantic_negentropy",
+        "noncontradiction",
+        "cosine_sim"
+      ],
+      "num_responses": 5,
+      "use_best": false,
+      "device": "cpu",
+      "nli_model": "microsoft/deberta-large-mnli",
+      "nli_model_source": "local_hf_snapshot",
+      "sentence_transformer": "sentence-transformers/all-MiniLM-L6-v2",
+      "metadata": {
+        "temperature": 1.0,
+        "sampling_temperature": 1.0,
+        "num_responses": 5,
+        "scorers": [
+          "semantic_negentropy",
+          "noncontradiction",
+          "cosine_sim"
+        ]
+      }
+    },
+    "prompt": {
+      "system": "你是青禾继续教育学院的教务问答助手。只根据给定资料回答问题，只输出最终答案本身，不要解释，不要引用资料外的知识。",
+      "user_template": "资料 + 问题 + 只输出最终答案"
+    },
+    "grader": {
+      "name": "deterministic_answer_alias_v2",
+      "note": "清理答案标签后匹配预设答案/别名；数字答案允许句末或句中唯一数字匹配，并对常见否定词做保守拦截。"
+    },
+    "runtime": {
+      "elapsed_seconds": 29.44
+    }
+  },
+  "policy": {
+    "accept_budget": 0.6,
+    "quarantine_budget": 0.1,
+    "accept_threshold": 0.93125913,
+    "hold_threshold": 0.71877611,
+    "fit_split": "dev",
+    "applied_at": "2026-12-27T10:27:49Z",
+    "source": "seed"
+  },
+  "workspace": {
+    "total": 30,
+    "auto_accept": 17,
+    "review": 5,
+    "hold": 8,
+    "reviewed": 0,
+    "pending_attention": 13,
+    "review_agreement": {
+      "matches": 0,
+      "total": 0,
+      "rate": null
+    }
+  },
+  "holdout": {
+    "n": 15,
+    "accuracy": 0.666667,
+    "error_rate": 0.333333,
+    "auto_accept_count": 8,
+    "review_count": 1,
+    "hold_count": 6,
+    "coverage": 0.533333,
+    "review_share": 0.066667,
+    "hold_share": 0.4,
+    "review_load": 0.466667,
+    "selective_risk": 0.0,
+    "missed_errors": 0,
+    "total_errors": 5,
+    "error_capture_rate": 1.0,
+    "auroc": 0.9,
+    "ece": 0.236041
+  },
+  "comparison": [
+    {
+      "id": "all_release",
+      "label": "全部直接放行",
+      "coverage": 1.0,
+      "selective_risk": 0.33333333333333337,
+      "review_load": 0.0,
+      "missed_errors": 5.0,
+      "expected": false
+    },
+    {
+      "id": "random_matched",
+      "label": "随机放行 · 同覆盖率",
+      "coverage": 0.5333333333333333,
+      "selective_risk": 0.33333333333333337,
+      "review_load": 0.4666666666666667,
+      "missed_errors": 2.6666666666666665,
+      "expected": true
+    },
+    {
+      "id": "uncertainty",
+      "label": "AnswerTriage · 不确定性分流",
+      "coverage": 0.5333333333333333,
+      "selective_risk": 0.0,
+      "review_load": 0.4666666666666667,
+      "missed_errors": 0.0,
+      "expected": false
+    }
+  ],
+  "scorer_auroc": {
+    "semantic_negentropy": 0.92,
+    "noncontradiction": 0.9,
+    "cosine_sim": 0.82,
+    "consensus": 0.9
+  }
+}

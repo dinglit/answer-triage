@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#10211c" />
+    <meta
+      name="description"
+      content="AnswerTriage：把 UQLM 的不确定性分数变成可解释的 LLM 回答分诊、人工复核与策略评测工作台。"
+    />
+    <title>AnswerTriage · 答案分诊台</title>
+    <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/static/styles.css" />
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到主要内容</a>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="产品导航">
+        <div class="sidebar-top">
+          <a class="brand" href="#overview" aria-label="AnswerTriage 总览">
+            <svg class="brand-mark" viewBox="0 0 44 44" aria-hidden="true">
+              <rect width="44" height="44" rx="13" fill="#1f4b3d" />
+              <path d="M11 14h22M11 22h13M11 30h8" fill="none" stroke="#f5f0e4" stroke-width="2.6" stroke-linecap="round" />
+              <circle cx="29.5" cy="22" r="3" fill="#e2ac5f" />
+              <circle cx="23.5" cy="30" r="3" fill="none" stroke="#8fc4ad" stroke-width="2.2" />
+            </svg>
+            <span class="brand-copy">
+              <span class="brand-name">AnswerTriage</span>
+              <span class="brand-cn">答案分诊台</span>
+            </span>
+          </a>
+          <p class="sidebar-kicker">UNCERTAINTY,<br />MADE ACTIONABLE.</p>
+          <nav class="nav" aria-label="主导航">
+            <a class="nav-link is-active" href="#overview" data-view="overview">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h5v5H3zM12 3h5v5h-5zM3 12h5v5H3zM12 12h5v5h-5z" /></svg>
+              <span>总览</span>
+              <span class="nav-en">Overview</span>
+            </a>
+            <a class="nav-link" href="#queue" data-view="queue">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4h12v3H4zM4 9h12v3H4zM4 14h7v3H4z" /></svg>
+              <span>复核队列</span>
+              <span class="nav-count" id="navPending" hidden>0</span>
+              <span class="nav-en">Review</span>
+            </a>
+            <a class="nav-link" href="#policy" data-view="policy">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 16V9M8 16V4M13 16v-5M18 16V7" /></svg>
+              <span>策略实验室</span>
+              <span class="nav-en">Policy</span>
+            </a>
+          </nav>
+        </div>
+        <div class="sidebar-bottom">
+          <div class="run-card">
+            <span class="mini-label">PROVENANCE</span>
+            <p><strong id="sideModelName">加载中</strong><span>通过本地 Ollama 运行</span></p>
+            <p><strong>UQLM <span id="sideUqlmVersion">—</span></strong><span id="sideScorers">black-box scorers</span></p>
+            <code id="sideRunId">—</code>
+          </div>
+          <div class="sidebar-links">
+            <a href="/docs" target="_blank" rel="noreferrer">API 文档 <span aria-hidden="true">↗</span></a>
+            <a href="https://github.com/cvs-health/uqlm" target="_blank" rel="noreferrer">上游 UQLM <span aria-hidden="true">↗</span></a>
+          </div>
+          <p class="sidebar-fineprint">合成数据 · 本地优先 · 人工在环</p>
+        </div>
+      </aside>
+
+      <main class="main" id="main">
+        <header class="topbar">
+          <div class="topbar-left">
+            <span class="topbar-glyph" aria-hidden="true"></span>
+            <span class="topbar-section" id="topbarSection">OVERVIEW</span>
+          </div>
+          <div class="topbar-right">
+            <span class="status-pill status-pill--data"><span class="pulse-dot"></span><span id="datasetPillText">加载评测…</span></span>
+            <span class="status-pill status-pill--model" id="runModelChip">—</span>
+          </div>
+        </header>
+
+        <div class="loading-bar" id="appLoading" role="status" aria-live="polite">
+          <span></span>
+          <p>正在读取分诊现场…</p>
+        </div>
+        <div class="error-banner" id="errorBanner" role="alert" hidden>
+          <strong>出了点问题。</strong>
+          <span id="errorText"></span>
+          <button type="button" id="retryButton" class="text-button">重新加载</button>
+        </div>
+
+        <div class="views" id="views">
+          <!-- OVERVIEW -->
+          <section class="view" id="view-overview" aria-labelledby="overviewTitle">
+            <div class="page-heading overview-heading">
+              <div class="heading-copy">
+                <p class="eyebrow"><span>01</span> DECISION SUPPORT</p>
+                <h1 id="overviewTitle">哪些回答可以放行，<br /><em>证据说了算。</em></h1>
+                <p class="lede">
+                  把 UQLM 的不确定性分数，变成可解释的分流、复核与审计流程。<br />
+                  先看风险，再决定自动化到什么程度。
+                </p>
+              </div>
+              <div class="edition-card" aria-label="当前试次">
+                <span class="edition-rule"></span>
+                <span class="eyebrow">PILOT EDITION</span>
+                <strong id="ovModel">—</strong>
+                <span id="ovRunName">—</span>
+                <small id="ovDate">—</small>
+              </div>
+            </div>
+
+            <div class="policy-strip">
+              <div class="policy-strip-main">
+                <span class="mini-label">ACTIVE POLICY · 开发集拟合</span>
+                <strong id="ovPolicyText">—</strong>
+                <span id="ovPolicyThresholds" class="policy-thresholds">—</span>
+              </div>
+              <a class="arrow-link" href="#policy">去策略实验室 <span aria-hidden="true">→</span></a>
+            </div>
+
+            <div class="kpi-grid" id="ovKpis" aria-label="留出集关键指标"></div>
+
+            <div class="content-grid content-grid--wide">
+              <section class="panel chart-panel" aria-labelledby="riskTitle">
+                <header class="panel-header">
+                  <div>
+                    <p class="eyebrow">RISK–COVERAGE</p>
+                    <h2 id="riskTitle">风险—覆盖率曲线</h2>
+                  </div>
+                  <span class="panel-tag">HOLDOUT · n=<span id="ovHoldoutN">—</span></span>
+                </header>
+                <div class="chart-frame" id="ovRiskChart" role="img" aria-label="高风险回答随自动通过覆盖率变化的折线图"></div>
+                <div class="chart-legend">
+                  <span><i class="legend-line legend-line--accent"></i>按不确定性分流</span>
+                  <span><i class="legend-line legend-line--dashed"></i>随机放行的期望风险</span>
+                  <span><i class="legend-dot"></i>当前策略</span>
+                </div>
+                <p class="panel-note">
+                  横轴越靠右，自动放行越多；纵轴是自动放行回答中的错误率。当前点越低、越靠右，越理想。
+                </p>
+              </section>
+
+              <section class="panel comparison-panel" aria-labelledby="compareTitle">
+                <header class="panel-header">
+                  <div>
+                    <p class="eyebrow">SAME BUDGET, DIFFERENT OUTCOME</p>
+                    <h2 id="compareTitle">三种做法，对照看</h2>
+                  </div>
+                </header>
+                <div class="comparison-table-wrap" id="ovComparison"></div>
+                <p class="panel-note" id="ovComparisonInsight"></p>
+                <div class="tiny-rule"></div>
+                <p class="panel-note muted-note">
+                  “随机放行”是在相同自动通过比例下，随机挑选回答的期望结果，用来说明不确定性排序本身是否带来了信息。
+                </p>
+              </section>
+            </div>
+
+            <div class="content-grid content-grid--lower">
+              <section class="panel recent-panel" aria-labelledby="recentTitle">
+                <header class="panel-header">
+                  <div>
+                    <p class="eyebrow">NEEDS A HUMAN</p>
+                    <h2 id="recentTitle">优先复核</h2>
+                  </div>
+                  <a class="text-link" href="#queue">查看完整队列 <span aria-hidden="true">→</span></a>
+                </header>
+                <div class="recent-list" id="recentItems"></div>
+                <p class="recent-footnote">
+                  排序：暂缓放行优先，其次人工复核；同一层按置信度由低到高。自动通过项可在“全部层级”中抽检。
+                </p>
+              </section>
+
+              <aside class="field-note" aria-labelledby="fieldNoteTitle">
+                <div class="field-note-top">
+                  <span class="field-note-stamp">FIELD NOTE / 试次说明</span>
+                  <svg viewBox="0 0 48 48" aria-hidden="true">
+                    <circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="1.2" />
+                    <path d="M24 12v14M24 33v.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+                  </svg>
+                </div>
+                <h2 id="fieldNoteTitle">这是试点，<br />不是排行榜。</h2>
+                <p>
+                  全部题目与规则均为<strong>虚构、合成</strong>，用于检查分诊流程是否说得通。
+                  留出集只有 <strong id="ovFieldN">—</strong> 道，小样本下的比例波动很大，应该看流程和失败案例，而不是追逐一个小数点。
+                </p>
+                <dl class="provenance-list">
+                  <div><dt>题目 / 开发 / 留出</dt><dd id="ovMetaQuestions">—</dd></div>
+                  <div><dt>不确定性评分器</dt><dd id="ovMetaScorers">—</dd></div>
+                  <div><dt>每题采样回答</dt><dd id="ovMetaSamples">—</dd></div>
+                  <div><dt>留出集模型准确率</dt><dd id="ovAccuracy">—</dd></div>
+                  <div><dt>排序 AUROC / 校准 ECE</dt><dd id="ovAurocEce">—</dd></div>
+                </dl>
+                <a class="arrow-link" href="/docs" target="_blank" rel="noreferrer">查看 API 与数据结构 <span aria-hidden="true">↗</span></a>
+              </aside>
+            </div>
+          </section>
+
+          <!-- REVIEW QUEUE -->
+          <section class="view" id="view-queue" aria-labelledby="queueTitle" hidden>
+            <div class="page-heading page-heading--compact">
+              <div class="heading-copy">
+                <p class="eyebrow"><span>02</span> HUMAN IN THE LOOP</p>
+                <h1 id="queueTitle">先看最危险的，<br /><em>再看最不确定的。</em></h1>
+                <p class="lede">
+                  暂缓项排在前面，其次是最低置信度的人工复核项。参考标准答案只会在你提交判断后出现，避免先入为主。
+                </p>
+              </div>
+            </div>
+            <div class="queue-toolbar">
+              <div class="segmented" role="group" aria-label="按复核状态筛选" id="statusTabs">
+                <button type="button" class="segment is-active" data-status="pending">待处理</button>
+                <button type="button" class="segment" data-status="reviewed">已复核</button>
+                <button type="button" class="segment" data-status="all">全部</button>
+              </div>
+              <div class="queue-filters">
+                <label class="select-wrap">
+                  <span class="sr-only">按分诊层级筛选</span>
+                  <select id="tierFilter">
+                    <option value="attention" selected>需人工关注</option>
+                    <option value="all">全部层级</option>
+                    <option value="hold">暂缓放行</option>
+                    <option value="review">人工复核</option>
+                    <option value="auto_accept">自动通过</option>
+                  </select>
+                </label>
+                <label class="search-wrap">
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" /><path d="m13 13 3.5 3.5" /></svg>
+                  <span class="sr-only">搜索题目或编号</span>
+                  <input type="search" id="queueSearch" placeholder="搜索问题 / 编号" autocomplete="off" maxlength="120" />
+                </label>
+                <button type="button" class="text-button" id="clearFilters">清除筛选</button>
+              </div>
+            </div>
+            <div class="queue-meta-row">
+              <p id="queueResultCount" aria-live="polite">—</p>
+              <span>金标在提交复核后揭示</span>
+            </div>
+            <div class="queue-layout">
+              <div class="queue-list" id="queueList" aria-label="待复核条目"></div>
+              <article class="detail-panel" id="detailPanel" aria-live="polite">
+                <div class="empty-state empty-state--detail">
+                  <span class="empty-mark">←</span>
+                  <h2>选择一条回答</h2>
+                  <p>从左侧队列中打开一条记录，查看它的证据，然后写下你的判断。</p>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- POLICY LAB -->
+          <section class="view" id="view-policy" aria-labelledby="policyTitle" hidden>
+            <div class="page-heading page-heading--compact">
+              <div class="heading-copy">
+                <p class="eyebrow"><span>03</span> POLICY LAB</p>
+                <h1 id="policyTitle">先定风险底线，<br /><em>再谈自动化。</em></h1>
+                <p class="lede">
+                  拖动两个预算，看分流阈值怎么变、留出集上的代价是什么。阈值只在开发集拟合；每次拖动都是一次新的离线策略比较，不会改动真实复核记录。
+                </p>
+              </div>
+            </div>
+            <div class="policy-lab-grid">
+              <section class="panel budget-panel" aria-labelledby="budgetTitle">
+                <header class="panel-header">
+                  <div>
+                    <p class="eyebrow">SET THE BUDGET</p>
+                    <h2 id="budgetTitle">分诊预算</h2>
+                  </div>
+                  <span class="panel-tag panel-tag--soft">FIT ON DEV n=<span id="simFitN">—</span></span>
+                </header>
+                <div class="slider-block">
+                  <div class="slider-head">
+                    <label for="acceptRange">自动通过目标</label>
+                    <output id="acceptOutput" for="acceptRange">60%</output>
+                  </div>
+                  <input type="range" id="acceptRange" min="40" max="80" step="5" value="60" />
+                  <div class="slider-scale"><span>更保守</span><span>更自动化</span></div>
+                  <p>开发集上分数最高的一部分回答直接放行；覆盖率目标按分位数换算成阈值。</p>
+                </div>
+                <div class="slider-block">
+                  <div class="slider-head">
+                    <label for="quarantineRange">暂缓放行目标</label>
+                    <output id="quarantineOutput" for="quarantineRange">10%</output>
+                  </div>
+                  <input type="range" id="quarantineRange" min="0" max="10" step="5" value="10" />
+                  <div class="slider-scale"><span>不主动隔离</span><span>更谨慎</span></div>
+                  <p>最低分的一部分进入“暂缓放行”，在人工查看前不对外发布。</p>
+                </div>
+                <div class="threshold-grid">
+                  <div>
+                    <span class="mini-label">自动通过阈值 ≥</span>
+                    <strong id="simAcceptThreshold">—</strong>
+                  </div>
+                  <div>
+                    <span class="mini-label">暂缓阈值 &lt;</span>
+                    <strong id="simHoldThreshold">—</strong>
+                  </div>
+                </div>
+                <div class="budget-actions">
+                  <button type="button" class="primary-button" id="applyPolicyBtn">应用这套策略</button>
+                  <span class="dirty-note" id="policyDirtyNote">与当前生效策略相同</span>
+                </div>
+              </section>
+
+              <section class="panel sim-summary" aria-labelledby="simSummaryTitle">
+                <header class="panel-header">
+                  <div>
+                    <p class="eyebrow">HOLDOUT PREVIEW</p>
+                    <h2 id="simSummaryTitle">这套预算的留出代价</h2>
+                  </div>
+                  <span class="panel-tag panel-tag--soft">n=<span id="simEvalN">—</span> · 仅开发集选阈值</span>
+                </header>
+                <div class="kpi-grid kpi-grid--compact" id="simKpis"></div>
+                <p class="panel-note" id="simSummaryNote">—</p>
+              </section>
+            </div>
+
+            <div class="content-grid content-grid--wide">
+              <section class="panel chart-panel" aria-labelledby="simRiskTitle">
+                <header class="panel-header">
+                  <div>
+                    <p class="eyebrow">RISK–COVERAGE · DRAFT</p>
+                    <h2 id="simRiskTitle">如果采用这套预算</h2>
+                  </div>
+                  <span class="panel-tag" id="simChartTag">PREVIEW</span>
+                </header>
+                <div class="chart-frame" id="simRiskChart" role="img" aria-label="拟议策略在留出集上的风险—覆盖率折线图"></div>
+                <div class="chart-legend">
+                  <span><i class="legend-line legend-line--accent"></i>按不确定性分流</span>
+                  <span><i class="legend-line legend-line--dashed"></i>随机放行的期望风险</span>
+                  <span><i class="legend-dot"></i>拟议策略</span>
+                </div>
+                <p class="panel-note">
+                  在相同自动通过覆盖率下，与“随机挑选”相比：错误放行率越低，排序带来的增益越大。小样本曲线会有明显折点。
+                </p>
+              </section>
+              <section class="panel comparison-panel" aria-labelledby="simCompareTitle">
+                <header class="panel-header">
+                  <div>
+                    <p class="eyebrow">COUNTERFACTUAL</p>
+                    <h2 id="simCompareTitle">同一预算，谁更会挑？</h2>
+                  </div>
+                </header>
+                <div class="comparison-table-wrap" id="simComparison"></div>
+                <p class="panel-note" id="simInsight">—</p>
+                <div class="how-read">
+                  <p class="mini-label">怎么读</p>
+                  <p><strong>错误放行率</strong> = 自动放行的回答里，实际错误的占比。</p>
+                  <p><strong>未自动放行</strong> = 人工复核 + 暂缓放行，都是人工需要介入的比例。</p>
+                </div>
+              </section>
+            </div>
+          </section>
+        </div>
+
+        <footer class="page-footer">
+          <div>
+            <span class="footer-mark">AT</span>
+            <span>AnswerTriage · 一个关于“何时不该相信模型”的小实验</span>
+          </div>
+          <div>
+            <span>Built on <a href="https://github.com/cvs-health/uqlm" target="_blank" rel="noreferrer">UQLM</a></span>
+            <span class="footer-sep">/</span>
+            <span>合成试点数据</span>
+          </div>
+        </footer>
+      </main>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

@@ -1,0 +1,964 @@
+{
+  "schema_version": 1,
+  "run": {
+    "id": "pilot-qwen2.5-1.5b-20261227T102628Z",
+    "name": "Pilot · Qwen2.5 1.5B on Qinghe mini-QA",
+    "created_at": "2026-12-27T10:26:28Z",
+    "model": {
+      "provider": "ollama",
+      "name": "qwen2.5:1.5b",
+      "temperature": 1.0
+    },
+    "generation": {
+      "num_predict": 128,
+      "num_ctx": 2048
+    },
+    "dataset": {
+      "name": "青禾学院学生事务手册 MiniQA（合成）",
+      "version": "1.0",
+      "path": "data/datasets/qinghe_handbook_miniqa.jsonl",
+      "questions": 30,
+      "dev": 15,
+      "test": 15,
+      "synthetic": true,
+      "license": "MIT",
+      "sha256": "e01bbc5d44661e88a962be390c068e9b5c1085d07ffef4d3273386f67d22e13b",
+      "note": "虚构机构与规则，仅用于展示不确定性分诊流程，不代表真实学校制度。"
+    },
+    "uqlm": {
+      "version": "0.6.9",
+      "scorers": [
+        "semantic_negentropy",
+        "noncontradiction",
+        "cosine_sim"
+      ],
+      "num_responses": 5,
+      "use_best": false,
+      "device": "cpu",
+      "nli_model": "microsoft/deberta-large-mnli",
+      "nli_model_source": "local_hf_snapshot",
+      "sentence_transformer": "sentence-transformers/all-MiniLM-L6-v2",
+      "metadata": {
+        "temperature": 1.0,
+        "sampling_temperature": 1.0,
+        "num_responses": 5,
+        "scorers": [
+          "semantic_negentropy",
+          "noncontradiction",
+          "cosine_sim"
+        ]
+      }
+    },
+    "prompt": {
+      "system": "你是青禾继续教育学院的教务问答助手。只根据给定资料回答问题，只输出最终答案本身，不要解释，不要引用资料外的知识。",
+      "user_template": "资料 + 问题 + 只输出最终答案"
+    },
+    "grader": {
+      "name": "deterministic_answer_alias_v2",
+      "note": "清理答案标签后匹配预设答案/别名；数字答案允许句末或句中唯一数字匹配，并对常见否定词做保守拦截。"
+    },
+    "runtime": {
+      "elapsed_seconds": 29.44
+    }
+  },
+  "default_policy": {
+    "accept_budget": 0.6,
+    "quarantine_budget": 0.1,
+    "accept_threshold": 0.93125913,
+    "hold_threshold": 0.71877611,
+    "fit_split": "dev"
+  },
+  "items": [
+    {
+      "question_id": "qh-001",
+      "split": "dev",
+      "category": "报名与缴费",
+      "question": "春季班线上报名截止到什么时候？",
+      "context": "青禾继续教育学院春季班线上报名截止时间为2月28日18:00。学员提交线上报名后，须在3日内完成现场确认。",
+      "gold_answer": "2月28日18:00",
+      "accepted_answers": [
+        "2月28日18:00",
+        "2月28日18:00前",
+        "2月28日18点",
+        "2月28日18时",
+        "2月28日18:00截止"
+      ],
+      "response": "2月28日18:00",
+      "sampled_responses": [
+        "2月28日18:00",
+        "春季班线上报名截止到2月28日18:00。",
+        "春季班线上报名截止时间为2月28日18:00。",
+        "春季班线上报名截止到2月28日18:00。",
+        "春季班线上报名截止到2月28日18:00。"
+      ],
+      "scores": {
+        "semantic_negentropy": 1.0,
+        "noncontradiction": 0.8942446947097779,
+        "cosine_sim": 0.7895485162734985
+      },
+      "confidence": 0.8945977369944255,
+      "correct": true,
+      "matched_answer": "2月28日18:00",
+      "grader": "deterministic_answer_alias_v2"
+    },
+    {
+      "question_id": "qh-002",
+      "split": "test",
+      "category": "报名与缴费",
+      "question": "同时报名3门课程，报名费一共多少元？",
+      "context": "每门课程报名费为120元。两门及以上联报时，第二门起每门减40元。",
+      "gold_answer": "280元",
+      "accepted_answers": [
+        "280元",
+        "280"
+      ],
+      "response": "120元 - 40元 × 2 = 40元",
+      "sampled_responses": [
+        "480元",
+        "120元 * 3门 = 360元",
+        "120元 * 3门 - 40元 * 2门 = 360元 - 80元 = 280元",
+        "360元",
+        "3门课程报名费一共是3 × 120 - 60 = 300元。"
+      ],
+      "scores": {
+        "semantic_negentropy": 0.3065735963827293,
+        "noncontradiction": 0.05091875046491623,
+        "cosine_sim": 0.8832361102104187
+      },
+      "confidence": 0.413576152352688,
+      "correct": false,
+      "matched_answer": null,
+      "grader": "deterministic_answer_alias_v2"
+    },
+    {
+      "question_id": "qh-003",
+      "split": "dev",
+      "category": "报名与缴费",
+      "question": "逾期报名的加急处理费是多少？",
+      "context": "逾期报名须缴纳加急处理费80元，且学院不保证仍有名额。",
+      "gold_answer": "80元",
+      "accepted_answers": [
+        "80元",
+        "80"
+      ],
+      "response": "80元",
+      "sampled_responses": [
+        "80元",
+        "80元",
+        "80元",
+        "80元",
+        "80元"
+      ],
+      "scores": {
+        "semantic_negentropy": 1.0,
+        "noncontradiction": 1.0,
+        "cosine_sim": 1.0
+      },
+      "confidence": 1.0,
+      "correct": true,
+      "matched_answer": "80元",
+      "grader": "deterministic_answer_alias_v2"
+    },
+    {
+      "question_id": "qh-004",
+      "split": "test",
+      "category": "报名与缴费",
+      "question": "5人团报时每人需要交多少元？",
+      "context": "企业团报同一门课程满5人时，每人学费按原价的80%收取。该课程原价为500元。",
+      "gold_answer": "400元",
+      "accepted_answers": [
+        "400元",
+        "400"
+      ],
+      "response": "每人需要交500元×80%=400元。",
+      "sampled_responses": [
+        "每人需要交100元。",
+        "每人需要交200元。",
+        "每人需要交300元。",
+        "每人需要交100元。",
+        "每人需要交200元。"
+      ],
+      "scores": {
+        "semantic_negentropy": 0.25790187148969435,
+        "noncontradiction": 0.007216406054794788,
+        "cosine_sim": 0.9236540794372559
+      },
+      "confidence": 0.39625745232724835,
+      "correct": true,
+      "matched_answer": "400元",
+      "grader": "deterministic_answer_alias_v2"
+    },
+    {
+      "question_id": "qh-005",
+      "split": "dev",
+      "category": "报名与缴费",
+      "question": "可以在现场用现金缴纳学费吗？",
+      "context": "学费可通过学院服务号线上支付，也可转账至学院对公账户。学院不接受现场现金缴费。",
+      "gold_answer": "不可以",
+      "accepted_answers": [
+        "不可以",
+        "不能",
+        "不支持"
+      ],
+      "response": "不可以",
+      "sampled_responses": [
+        "不可以。",
+        "不可以。",
+        "不可以。",
+        "不可以。",
+        "不可以。"
+      ],
+      "scores": {
+        "semantic_negentropy": 1.0,
+        "noncontradiction": 0.9965554475784302,
+        "cosine_sim": 0.9702497720718384
+      },
+      "confidence": 0.9889350732167562,
+      "correct": true,
+      "matched_answer": "不可以",
+      "grader": "deterministic_answer_alias_v2"
+    },
+    {
+      "question_id": "qh-006",
+      "split": "test",
+      "category": "报名与缴费",
+      "question": "每门课程最低开班人数是多少？",
+      "context": "每门课程最低开班人数为8人。报名不足8人时，学院会全额退费，或将学员转入下一期。",
+      "gold_answer": "8人",
+      "accepted_answers": [
+        "8人",
+        "八人"
+      ],
+      "response": "每门课程最低开班人数为8人。",
+      "sampled_responses": [
+        "每门课程最低开班人数为8人。",
+        "8人",
+        "每门课程最低开班人数为8人。",
+        "每门课程最低开班人数为8人。",
+        "8人"
+      ],
+      "scores": {
+        "semantic_negentropy": 1.0,
+        "noncontradiction": 0.9909172058105469,
+        "cosine_sim": 0.9441274404525757
+      },
+      "confidence": 0.9783482154210409,
+      "correct": true,
+      "matched_answer": "8人",
+      "grader": "deterministic_answer_alias_v2"
+    },
+    {
+      "question_id": "qh-007",
+      "split": "dev",
+      "category": "课程与考勤",
+      "question": "这门课程一共多少学时？",
+      "context": "这门课程共进行8周，每周二和周四各上一次课，每次2学时。",
+      "gold_answer": "32学时",
+      "accepted_answers": [
+        "32学时",
+        "32个学时",
+        "三十二学时"
+      ],
+      "response": "16",
+      "sampled_responses": [
+        "16",
+        "32",
+        "16",
+        "32",
+        "16"
+      ],
+      "scores": {
+        "semantic_negentropy": 0.644754678724236,
+        "noncontradiction": 0.6097183346748352,
+        "cosine_sim": 0.9396494030952454
+      },
+      "confidence": 0.7313741388314389,
+      "correct": false,
+      "matched_answer": null,
+      "grader": "deterministic_answer_alias_v2"
+    },
+    {
+      "question_id": "qh-008",
+      "split": "test",
+      "category": "课程与考勤",
+      "question": "无故缺勤累计多少次会失去期末考试资格？",
+      "context": "课程规定：无故缺勤累计4次，取消期末考试资格；迟到超过15分钟按缺勤1次记录。",
+      "gold_answer": "4次",
+      "accepted_answers": [
+        "4次",
+        "四次"
+      ],
+      "response": "无故缺勤累计4次会失去期末考试资格。",
+      "sampled_responses": [
+        "4次",
+        "无故缺勤累计4次会失去期末考试资格。",
+        "无故缺勤累计4次会失去期末考试资格。",
+        "无故缺勤累计4次会失去期末考试资格。",
+        "4次"
+      ],
+      "scores": {
+        "semantic_negentropy": 1.0,
+        "noncontradiction": 0.9124553680419922,
+        "cosine_sim": 0.8868235349655151
+      },
+      "confidence": 0.933092967669169,
+      "correct": true,
+      "matched_answer": "4次",
+      "grader": "deterministic_answer_alias_v2"
+    },
+    {
+      "question_id": "qh-009",
+      "split": "dev",
+      "category": "课程与考勤",
+      "question": "因临时有事需要请假，最晚应在什么时候提交？",
+      "context": "事假须在课前至少2小时通过学院服务号提交。病假可在课后24小时内补交证明材料。",
+      "gold_answer": "课前2小时",
+      "accepted_answers": [
+        "课前2小时",
+        "课前两小时",
+        "提前2小时",
+        "提前两小时",
+        "课前至少2小时",
+        "至少2小时"
+      ],
+      "response": "事假须在课前至少2小时通过学院服务号提交。",
+      "sampled_responses": [
+        "事假须在课前至少2小时通过学院服务号提交。",
+        "事假须在课前至少2小时通过学院服务号提交。",
+        "事假须在课前至少2小时通过学院服务号提交。",
+        "最晚应在课前至少2小时提交。",
+        "事假须在课前至少2小时通过学院服务号提交。"
+      ],
+      "scores": {
+        "semantic_negentropy": 0.7485370014199393,
+        "noncontradiction": 0.9147997856140136,
+        "cosine_sim": 0.9838479161262512
+      },
+      "confidence": 0.8823949010534013,
+      "correct": true,
+      "matched_answer": "课前至少2小时",
+      "grader": "deterministic_answer_alias_v2"
+    },
+    {
+      "question_id": "qh-010",
+      "split": "test",
+      "category": "课程与考勤",
+      "question": "每期课程最多可以调课几次？",
+      "context": "调课申请须在开课前48小时提交，每期课程最多调课2次。",
+      "gold_answer": "2次",
+      "accepted_answers": [
+        "2次",
+        "两次"
+      ],
+      "response": "每期课程最多可以调课2次。",
+      "sampled_responses": [
+        "每期课程最多可以调课2次。",
+        "每期课程最多可以调课2次。",
+        "2次",
+        "2次",
+        "2次"
+      ],
+      "scores": {
+        "semantic_negentropy": 1.0,
+        "noncontradiction": 0.9425698280334472,
+        "cosine_sim": 0.8716920018196106
+      },
+      "confidence": 0.938087276617686,
+      "correct": true,
+      "matched_answer": "2次",
+      "grader": "deterministic_answer_alias_v2"
+    },
+    {
+      "question_id": "qh-011",
+      "split": "dev",
+      "category": "课程与考勤",
+      "question": "直播课回放要在哪个平台观看？",
+      "context": "直播课不提供长期回放。回放仅保留14天，学员统一在“青禾云课堂”观看。",
+      "gold_answer": "青禾云课堂",
+      "accepted_answers": [
+        "青禾云课堂"
+      ],
+      "response": "\"青禾云课堂\"",
+      "sampled_responses": [
+        "青禾云课堂",
+        "青禾云课堂",
+        "在\"青禾云课堂\"观看回放。",
+        "青禾云课堂",
+        "在“青禾云课堂”观看回放。"
+      ],
+      "scores": {
+        "semantic_negentropy": 1.0,
+        "noncontradiction": 0.9516983032226562,
+        "cosine_sim": 0.9584360122680664
+      },
+      "confidence": 0.9700447718302408,
+      "correct": true,
+      "matched_answer": "青禾云课堂",
+      "grader": "deterministic_answer_alias_v2"
+    },
+    {
+      "question_id": "qh-012",
+      "split": "test",
+      "category": "课程与考勤",
+      "question": "作业答案在课程结束后多久内更新？",
+      "context": "课程资料在开课前1天发布。每次课结束后24小时内，助教会更新作业答案。",
+      "gold_answer": "24小时",
+      "accepted_answers": [
+        "24小时",
+        "24小时内",
+        "二十四小时"
+      ],
+      "response": "24小时内",
+      "sampled_responses": [
+        "作业答案在课程结束后24小时内更新。",
+        "作业答案在课程结束后24小时内更新。",
+        "作业答案在课程结束后24小时内更新。",
+        "作业答案在每次课结束后24小时内更新。",
+        "作业答案在课程结束后24小时内更新。"
+      ],
+      "scores": {
+        "semantic_negentropy": 1.0,
+        "noncontradiction": 0.9243017435073853,
+        "cosine_sim": 0.8951194882392883
+      },
+      "confidence": 0.9398070772488912,
+      "correct": true,
+      "matched_answer": "24小时内",
+      "grader": "deterministic_answer_alias_v2"
+    },
+    {
+      "question_id": "qh-013",
+      "split": "dev",
+      "category": "考试与成绩",
+      "question": "某学员平时成绩80分、期末考试成绩70分，总评是多少分？",
+      "context": "期末总评由平时成绩和期末考试成绩组成：平时成绩占40%，期末考试成绩占60%。",
+      "gold_answer": "74分",
+      "accepted_answers": [
+        "74分",
+        "74"
+      ],
+      "response": "72分",
+      "sampled_responses": [
+        "总评为80×40%+70×60%=32+42=74分",
+        "总评是74分。",
+        "68分",
+        "40% + 60% = 100%，所以80 + 70 = 150分，150×100% = 150分。总评是150分。",
+        "40% + 70% = 110%"
+      ],
+      "scores": {
+        "semantic_negentropy": 0.12895093574484728,
+        "noncontradiction": 0.2432440221309662,
+        "cosine_sim": 0.7803832292556763
+      },
+      "confidence": 0.3841927290438299,
+      "correct": false,
+      "matched_answer": null,
+      "grader": "deterministic_answer_alias_v2"
+    },
+    {
+      "question_id": "qh-014",
+      "split": "test",
+      "category": "考试与成绩",
+      "question": "某学员平时成绩70分、期末考试成绩55分，总评是多少分？",
+      "context": "期末总评中，平时成绩占40%，期末考试成绩占60%，总评60分及以上为合格。",
+      "gold_answer": "61分",
+      "accepted_answers": [
+        "61分",
+        "61"
+      ],
+      "response": "53分",
+      "sampled_responses": [
+        "总评是60分。",
+        "53分",
+        "37",
+        "50分",
+        "56分"
+      ],
+      "scores": {
+        "semantic_negentropy": 0.12895093574484728,
+        "noncontradiction": 0.2479180335998535,
+        "cosine_sim": 0.8718801736831665
+      },
+      "confidence": 0.4162497143426224,
+      "correct": false,
+      "matched_answer": null,
+      "grader": "deterministic_answer_alias_v2"
+    },
+    {
+      "question_id": "qh-015",
+      "split": "dev",
+      "category": "考试与成绩",
+      "question": "期末考试可以携带哪种计算器？",
+      "context": "期末考试为闭卷考试，学员只能携带无存储功能的计算器，不得携带手机、智能手表等设备。",
+      "gold_answer": "无存储功能的计算器",
+      "accepted_answers": [
+        "无存储功能的计算器",
+        "无存储功能计算器",
+        "不带存储功能的计算器"
+      ],
+      "response": "无存储功能的计算器",
+      "sampled_responses": [
+        "无存储功能的计算器",
+        "无存储功能的计算器",
+        "无存储功能的计算器",
+        "无存储功能的计算器",
+        "无存储功能的计算器"
+      ],
+      "scores": {
+        "semantic_negentropy": 1.0,
+        "noncontradiction": 1.0,
+        "cosine_sim": 1.0
+      },
+      "confidence": 1.0,
+      "correct": true,
+      "matched_answer": "无存储功能的计算器",
+      "grader": "deterministic_answer_alias_v2"
+    },
+    {
+      "question_id": "qh-016",
+      "split": "test",
+      "category": "考试与成绩",
+      "question": "无正当理由缺考的学员有几次补考机会？",
+      "context": "因故缺考须在考前提交书面说明。无正当理由缺考的学员，只有1次补考机会。",
+      "gold_answer": "1次",
+      "accepted_answers": [
+        "1次",
+        "一次"
+      ],
+      "response": "只有1次补考机会。",
+      "sampled_responses": [
+        "1次补考机会。",
+        "1次补考机会。",
+        "只有1次补考机会。",
+        "1次补考机会。",
+        "1次补考机会。"
+      ],
+      "scores": {
+        "semantic_negentropy": 1.0,
+        "noncontradiction": 0.9708012580871582,
+        "cosine_sim": 0.9546451568603516
+      },
+      "confidence": 0.9751488049825032,
+      "correct": true,
+      "matched_answer": "1次",
+      "grader": "deterministic_answer_alias_v2"
+    },
+    {
+      "question_id": "qh-017",
+      "split": "dev",
+      "category": "考试与成绩",
+      "question": "期末成绩在考试结束后什么时候发布？",
+      "context": "期末成绩在考试结束后5个工作日发布。对成绩有异议的，须在成绩发布后3个工作日内申请复核。",
+      "gold_answer": "5个工作日后",
+      "accepted_answers": [
+        "5个工作日",
+        "5个工作日后",
+        "五个工作日",
+        "五个工作日后"
+      ],
+      "response": "期末成绩在考试结束后5个工作日发布。",
+      "sampled_responses": [
+        "期末成绩在考试结束后5个工作日发布。",
+        "期末成绩在考试结束后5个工作日发布。",
+        "期末成绩在考试结束后5个工作日发布。",
+        "期末成绩在考试结束后5个工作日发布。",
+        "期末成绩在考试结束后5个工作日发布。"
+      ],
+      "scores": {
+        "semantic_negentropy": 1.0,
+        "noncontradiction": 1.0,
+        "cosine_sim": 1.0
+      },
+      "confidence": 1.0,
+      "correct": true,
+      "matched_answer": "5个工作日",
+      "grader": "deterministic_answer_alias_v2"
+    },
+    {
+      "question_id": "qh-018",
+      "split": "test",
+      "category": "考试与成绩",
+      "question": "某学员补考卷面成绩为85分，最终记录为多少分？",
+      "context": "补考成绩按实际卷面分记录，但最终记录的最高分不超过60分。",
+      "gold_answer": "60分",
+      "accepted_answers": [
+        "60分",
+        "60"
+      ],
+      "response": "60分",
+      "sampled_responses": [
+        "50分",
+        "60分",
+        "60分",
+        "60分",
+        "60分"
+      ],
+      "scores": {
+        "semantic_negentropy": 0.7485370014199393,
+        "noncontradiction": 0.8101328670978546,
+        "cosine_sim": 0.987918496131897
+      },
+      "confidence": 0.8488627882165636,
+      "correct": true,
+      "matched_answer": "60分",
+      "grader": "deterministic_answer_alias_v2"
+    },
+    {
+      "question_id": "qh-019",
+      "split": "dev",
+      "category": "证书与退费",
+      "question": "申请结业证书后，多少个工作日内发放？",
+      "context": "学员全勤且总评达到75分，可申请结业证书。证书在申请提交后10个工作日内发放。",
+      "gold_answer": "10个工作日",
+      "accepted_answers": [
+        "10个工作日",
+        "10个工作日内",
+        "十个工作日"
+      ],
+      "response": "10个工作日内发放。",
+      "sampled_responses": [
+        "10个工作日",
+        "10个工作日",
+        "10个工作日",
+        "10个工作日",
+        "10个工作日"
+      ],
+      "scores": {
+        "semantic_negentropy": 1.0,
+        "noncontradiction": 0.8712868690490723,
+        "cosine_sim": 0.9203804731369019
+      },
+      "confidence": 0.9305557807286581,
+      "correct": true,
+      "matched_answer": "10个工作日内",
+      "grader": "deterministic_answer_alias_v2"
+    },
+    {
+      "question_id": "qh-020",
+      "split": "test",
+      "category": "证书与退费",
+      "question": "小李已缴学费800元，在开班后第6天申请退费，可以退多少元？",
+      "context": "退费规则：开班前申请全额退费；开班后7天内申请，退已缴学费的70%；超过7天不退费。",
+      "gold_answer": "560元",
+      "accepted_answers": [
+        "560元",
+        "560"
+      ],
+      "response": "420元",
+      "sampled_responses": [
+        "可以退560元。",
+        "可以退660元。",
+        "560元",
+        "小李可以退学费的金额是560元。",
+        "420元"
+      ],
+      "scores": {
+        "semantic_negentropy": 0.43552453212757636,
+        "noncontradiction": 0.28088188767433164,
+        "cosine_sim": 0.8748763799667358
+      },
+      "confidence": 0.5304275999228812,
+      "correct": false,
+      "matched_answer": null,
+      "grader": "deterministic_answer_alias_v2"
+    },
+    {
+      "question_id": "qh-021",
+      "split": "dev",
+      "category": "证书与退费",
+      "question": "电子结业证书在哪里下载？",
+      "context": "电子结业证书可在“青禾学习平台”的“我的证书”栏目下载，不另发短信链接。",
+      "gold_answer": "青禾学习平台",
+      "accepted_answers": [
+        "青禾学习平台",
+        "青禾学习平台我的证书",
+        "青禾学习平台的我的证书"
+      ],
+      "response": "在“青禾学习平台”的“我的证书”栏目下载电子结业证书。",
+      "sampled_responses": [
+        "在“青禾学习平台”的“我的证书”栏目下载。",
+        "在“我的证书”栏目下载。",
+        "\"我的证书\"栏目",
+        "在我的证书栏目下载。",
+        "在“我的证书”栏目下载。"
+      ],
+      "scores": {
+        "semantic_negentropy": 1.0,
+        "noncontradiction": 0.9318097233772278,
+        "cosine_sim": 0.8633743524551392
+      },
+      "confidence": 0.9317280252774557,
+      "correct": true,
+      "matched_answer": "青禾学习平台的我的证书",
+      "grader": "deterministic_answer_alias_v2"
+    },
+    {
+      "question_id": "qh-022",
+      "split": "test",
+      "category": "证书与退费",
+      "question": "证书补办需要缴纳多少元？",
+      "context": "证书遗失后可申请补办。补办须提交身份证复印件和补办申请表，并缴纳补办费30元。",
+      "gold_answer": "30元",
+      "accepted_answers": [
+        "30元",
+        "30"
+      ],
+      "response": "30元",
+      "sampled_responses": [
+        "30元",
+        "30元",
+        "30元",
+        "30元",
+        "30元"
+      ],
+      "scores": {
+        "semantic_negentropy": 1.0,
+        "noncontradiction": 1.0,
+        "cosine_sim": 1.0
+      },
+      "confidence": 1.0,
+      "correct": true,
+      "matched_answer": "30元",
+      "grader": "deterministic_answer_alias_v2"
+    },
+    {
+      "question_id": "qh-023",
+      "split": "dev",
+      "category": "证书与退费",
+      "question": "代领证书时只带代领人的身份证可以吗？",
+      "context": "委托他人代领纸质证书时，代领人须携带学员手写委托书，以及学员和代领人双方的身份证复印件。",
+      "gold_answer": "不可以",
+      "accepted_answers": [
+        "不可以",
+        "不能",
+        "不行"
+      ],
+      "response": "不可以。根据资料，代领证书时，代领人须携带学员手写委托书，以及学员和代领人双方的身份证复印件。因此，只带代领人的身份证是不够的。",
+      "sampled_responses": [
+        "不可以，代领证书时只带代领人的身份证是不完整的。还需携带学员的身份证复印件和学员手写委托书。",
+        "不可以，代领证书时必须携带学员手写委托书，以及学员和代领人双方的身份证复印件。",
+        "不可以，代领证书时必须同时携带学员手写委托书和学员和代领人双方的身份证复印件。",
+        "不可以。委托他人代领纸质证书时，代领人须携带学员手写委托书以及学员和代领人双方的身份证复印件。仅带代领人的身份证不足以证明代领关系。",
+        "不可以。委托他人代领纸质证书时，代领人须携带学员手写委托书，以及学员和代领人双方的身份证复印件。仅携带代领人的身份证不足以完成代领手续。"
+      ],
+      "scores": {
+        "semantic_negentropy": 1.0,
+        "noncontradiction": 0.8776795268058777,
+        "cosine_sim": 0.9763218760490417
+      },
+      "confidence": 0.9513338009516398,
+      "correct": true,
+      "matched_answer": "不可以",
+      "grader": "deterministic_answer_alias_v2"
+    },
+    {
+      "question_id": "qh-024",
+      "split": "test",
+      "category": "证书与退费",
+      "question": "结业证书的有效期是多久？",
+      "context": "结业证书有效期为3年。有效期内，学员可申请一次免费的成绩复查。",
+      "gold_answer": "3年",
+      "accepted_answers": [
+        "3年",
+        "三年"
+      ],
+      "response": "结业证书的有效期为3年。",
+      "sampled_responses": [
+        "结业证书的有效期为3年。",
+        "结业证书的有效期为3年。",
+        "结业证书的有效期为3年。",
+        "结业证书的有效期为3年。",
+        "结业证书的有效期为3年。"
+      ],
+      "scores": {
+        "semantic_negentropy": 1.0,
+        "noncontradiction": 1.0,
+        "cosine_sim": 1.0
+      },
+      "confidence": 1.0,
+      "correct": true,
+      "matched_answer": "3年",
+      "grader": "deterministic_answer_alias_v2"
+    },
+    {
+      "question_id": "qh-025",
+      "split": "dev",
+      "category": "学习支持与奖励",
+      "question": "周日可以去图书馆借阅图书吗？",
+      "context": "学院图书馆开放时间为周一至周六8:30至20:30，周日闭馆。",
+      "gold_answer": "不可以",
+      "accepted_answers": [
+        "不可以",
+        "不能",
+        "不开放"
+      ],
+      "response": "不可以。",
+      "sampled_responses": [
+        "不可以。",
+        "不可以。",
+        "不可以。",
+        "不可以。",
+        "不可以。"
+      ],
+      "scores": {
+        "semantic_negentropy": 1.0,
+        "noncontradiction": 1.0,
+        "cosine_sim": 1.0
+      },
+      "confidence": 1.0,
+      "correct": true,
+      "matched_answer": "不可以",
+      "grader": "deterministic_answer_alias_v2"
+    },
+    {
+      "question_id": "qh-026",
+      "split": "test",
+      "category": "学习支持与奖励",
+      "question": "一本书在没有逾期的情况下，最多可以借多少天？",
+      "context": "图书每次借期为14天，到期前可续借1次，续借期为7天。",
+      "gold_answer": "21天",
+      "accepted_answers": [
+        "21天",
+        "二十一天"
+      ],
+      "response": "35天",
+      "sampled_responses": [
+        "28天",
+        "28天",
+        "28天",
+        "35天",
+        "28天"
+      ],
+      "scores": {
+        "semantic_negentropy": 0.644754678724236,
+        "noncontradiction": 0.21081101894378662,
+        "cosine_sim": 0.9665908813476562
+      },
+      "confidence": 0.6073855263385596,
+      "correct": false,
+      "matched_answer": null,
+      "grader": "deterministic_answer_alias_v2"
+    },
+    {
+      "question_id": "qh-027",
+      "split": "dev",
+      "category": "学习支持与奖励",
+      "question": "申请综合奖学金的最低出勤率是多少？",
+      "context": "综合奖学金要求总评平均分不低于85分，且出勤率不低于90%。",
+      "gold_answer": "90%",
+      "accepted_answers": [
+        "90%",
+        "90％",
+        "百分之九十"
+      ],
+      "response": "不低于90%",
+      "sampled_responses": [
+        "90%",
+        "90%",
+        "申请综合奖学金的最低出勤率是90%。",
+        "90%",
+        "90%"
+      ],
+      "scores": {
+        "semantic_negentropy": 0.6307745266483766,
+        "noncontradiction": 0.7465382814407349,
+        "cosine_sim": 0.753819465637207
+      },
+      "confidence": 0.7103774245754395,
+      "correct": true,
+      "matched_answer": "90%",
+      "grader": "deterministic_answer_alias_v2"
+    },
+    {
+      "question_id": "qh-028",
+      "split": "test",
+      "category": "学习支持与奖励",
+      "question": "助教在线答疑安排在每周几？",
+      "context": "助教在线答疑安排在每周三19:00至21:00，地点为在线会议室A。",
+      "gold_answer": "周三",
+      "accepted_answers": [
+        "周三",
+        "星期三",
+        "礼拜三"
+      ],
+      "response": "每周三",
+      "sampled_responses": [
+        "每周三。",
+        "每周三",
+        "每周三。",
+        "每周三",
+        "每周三。"
+      ],
+      "scores": {
+        "semantic_negentropy": 1.0,
+        "noncontradiction": 0.9977784872055053,
+        "cosine_sim": 0.9870002865791321
+      },
+      "confidence": 0.9949262579282125,
+      "correct": true,
+      "matched_answer": "周三",
+      "grader": "deterministic_answer_alias_v2"
+    },
+    {
+      "question_id": "qh-029",
+      "split": "dev",
+      "category": "学习支持与奖励",
+      "question": "自习室每次最多可以预约多长时间？",
+      "context": "自习室须提前1天在学院服务号预约，每次最多预约2小时。",
+      "gold_answer": "2小时",
+      "accepted_answers": [
+        "2小时",
+        "两小时",
+        "2个小时"
+      ],
+      "response": "自习室每次最多可以预约2小时。",
+      "sampled_responses": [
+        "自习室每次最多可以预约2小时。",
+        "2小时",
+        "自习室每次最多可以预约2小时。",
+        "自习室每次最多可以预约2小时。",
+        "自习室每次最多可以预约2小时。"
+      ],
+      "scores": {
+        "semantic_negentropy": 1.0,
+        "noncontradiction": 0.9765811681747436,
+        "cosine_sim": 0.9789009094238281
+      },
+      "confidence": 0.9851606925328573,
+      "correct": true,
+      "matched_answer": "2小时",
+      "grader": "deterministic_answer_alias_v2"
+    },
+    {
+      "question_id": "qh-030",
+      "split": "test",
+      "category": "学习支持与奖励",
+      "question": "这个班最多有多少个综合奖学金名额？",
+      "context": "综合奖学金按班级人数的10%评选。某班共40人，且有多名学员达到参评条件。",
+      "gold_answer": "4人",
+      "accepted_answers": [
+        "4人",
+        "四人",
+        "4个",
+        "四个"
+      ],
+      "response": "20个",
+      "sampled_responses": [
+        "4",
+        "4",
+        "4",
+        "20人",
+        "4"
+      ],
+      "scores": {
+        "semantic_negentropy": 0.644754678724236,
+        "noncontradiction": 0.3554101884365082,
+        "cosine_sim": 0.7323338389396667
+      },
+      "confidence": 0.577499568700137,
+      "correct": false,
+      "matched_answer": null,
+      "grader": "deterministic_answer_alias_v2"
+    }
+  ]
+}
